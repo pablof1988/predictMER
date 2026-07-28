@@ -1,0 +1,40 @@
+Package: predictMER
+Type: Package
+Title: Classification of Mercury Resistance Genes Using K-mer Profiles
+Version: 0.99.0
+Authors@R: person("Pablo", "Flores Munoz",
+    email = "p_flores@espoch.edu.ec",
+    role = c("aut", "cre"))
+Description: Predicts microbial mercury resistance gene families from DNA
+    sequences using compositional k-mer profiles. Reference sequences are
+    represented as compositional vectors and summarized by family-specific
+    centers. New sequences are assigned to the closest mer gene family
+    according to the Aitchison distance. After predicting the gene family,
+    each sequence is assigned to the nearest internal cluster. The package
+    also provides a curated reference dataset of validated non-redundant DNA
+    sequences representing the main mercury resistance gene families.
+License: GPL-3
+Encoding: UTF-8
+Depends:
+    R (>= 4.6)
+Imports:
+    Biostrings,
+    S4Vectors,
+    matrixStats,
+    zCompositions,
+    heatmaply,
+    viridisLite,
+    plotly
+Suggests:
+    BiocStyle,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+biocViews:
+    Classification,
+    Microbiology,
+    SequenceAnalysis
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.0.0
