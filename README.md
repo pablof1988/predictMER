@@ -61,10 +61,9 @@ Finally, install `predictMER` from GitHub:
 ```r
 install.packages("devtools")
 
-devtools::install_github("YOUR_USERNAME/predictMER")
+devtools::install_github("pablof1988/predictMER")
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username.
 
 ---
 
