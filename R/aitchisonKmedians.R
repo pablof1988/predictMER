@@ -151,7 +151,8 @@
 #' result <- aitchisonKmedians(profiles_czm, g = 2, seed = 123)
 #'
 #' @seealso
-#' [aitchisonDist()], [compmedian()]
+#' [aitchisonDist()], [compmedian()], [plotMDS()] for visualizing the
+#' assignments with `groups = result$cluster`.
 #'
 #' @export
 aitchisonKmedians <- function(profmatrix, g, maxit = 100, nstart = 10,

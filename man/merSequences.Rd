@@ -12,6 +12,9 @@ The metadata columns are:
 \item{sequence_id}{Unique internal identifier assigned to each sequence
 (e.g. \code{seq1_merA}).}
 
+\item{mer_cluster}{Reference cluster (merA_1, merA_2, or the
+biological family for the remaining genes).}
+
 \item{mer_class}{Mercury resistance gene family
 (\code{merA}, \code{merB}, \code{merC}, \code{merD},
 \code{merE}, \code{merF}, \code{merG}, \code{merP},
@@ -89,6 +92,10 @@ merSequences
 \dontrun{
 library(DECIPHER)
 BrowseSeqs(merSequences)
+
+# Or exporting the data
+writeXStringSet(x = merSequences, filepath = "merSequences.fasta",
+               format = "fasta")
 }
 
 # Obtaining metadata

@@ -174,5 +174,6 @@ Aitchison, J. (1986). \emph{The Statistical Analysis of Compositional
 Data}. Chapman and Hall.
 }
 \seealso{
-\code{\link[=aitchisonDist]{aitchisonDist()}}, \code{\link[=compmedian]{compmedian()}}
+\code{\link[=aitchisonDist]{aitchisonDist()}}, \code{\link[=compmedian]{compmedian()}}, \code{\link[=plotMDS]{plotMDS()}} for visualizing the
+assignments with \code{groups = result$cluster}.
 }

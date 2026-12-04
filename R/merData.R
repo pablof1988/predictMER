@@ -23,7 +23,7 @@
 #'
 #'   \item{metadata}{
 #'   Metadata associated with each sequence stored in
-#'   \code{merSequences}.}
+#'   \code{merSequences}, including the 11-group mer_cluster assignment.}
 #'
 #'   \item{matProfiles}{
 #'   Matrix of relative k-mer frequencies calculated from all sequences.
@@ -39,16 +39,16 @@
 #'   all processed sequences.}
 #'
 #'   \item{indicesByMer}{
-#'   List containing the row indices corresponding to each mercury
-#'   resistance gene family.}
+#'   List containing row indices for 11 reference groups, including
+#'   merA_1 and merA_2.}
 #'
 #'   \item{distancesByMer}{
 #'   Named list of \code{dist} objects containing pairwise Aitchison
-#'   distances computed independently within each gene family.}
+#'   distances computed independently within each of the 11 groups.}
 #'
 #'   \item{merCentroids}{
 #'   Named list containing the compositional median (Aitchison centroid)
-#'   of each mercury resistance gene family.}
+#'   of each of the 11 reference groups.}
 #' }
 #'
 #' @details
@@ -80,7 +80,8 @@
 #'
 #' head(merData$matProfiles)
 #'
-#' merData$merCentroids$merA
+#' merData$merCentroids$merA_1
+#' merData$merCentroids$merA_2
 #'
 #' @name merData
 #' @docType data

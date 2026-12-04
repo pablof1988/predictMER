@@ -8,7 +8,8 @@ plotMDS(
   distances,
   nMers = NULL,
   labelSeqs = "Main sequences",
-  labelNewSeqs = "New sequences"
+  labelNewSeqs = "New sequences",
+  groups = NULL
 )
 }
 \arguments{
@@ -18,41 +19,60 @@ matrix must not contain missing values.}
 
 \item{nMers}{Integer specifying the number of original sequences represented
 in \code{distances}. If \code{NULL} (default), all objects are considered
-original sequences.}
+original sequences. This is a number of objects, not a number of groups.}
 
-\item{labelSeqs}{Character string used in the legend to identify the original
-sequences.}
+\item{labelSeqs}{Character string identifying the original sequences in hover
+text and, when \code{groups = NULL}, in the legend.}
 
-\item{labelNewSeqs}{Character string used in the legend to identify the
-additional objects (e.g., new sequences or centroids).}
+\item{labelNewSeqs}{Character string identifying the additional objects
+(e.g., new sequences or centroids) in the legend and hover text.}
+
+\item{groups}{Optional vector or factor assigning a group to each of the
+first \code{nMers} objects, in distance-matrix order. Its length must
+equal \code{nMers}, with no missing values. For example, use
+\code{clusters$cluster} returned by \code{\link{aitchisonKmedians}}.
+If \code{NULL} (default), original sequences share one color.}
 }
 \value{
 A \pkg{plotly} interactive scatter plot showing the first two
-classical MDS dimensions.
+classical MDS dimensions, with group colors when \code{groups} is supplied.
+The returned object can be displayed or further customized using \pkg{plotly}.
 }
 \description{
 Performs classical multidimensional scaling (MDS) on a distance matrix and
 displays the first two dimensions in an interactive scatter plot using
-\pkg{plotly}. The percentage of explained variance associated with each
-displayed dimension is shown in the axis labels.
+\pkg{plotly}. Points can be colored by group, including cluster assignments.
+The percentage of explained variance associated with each displayed dimension
+is shown in the axis labels.
 }
 \details{
-Optionally, the function distinguishes the original sequences from one or
-more additional objects (e.g., newly classified sequences or compositional
-centroids). The first \code{nMers} objects are considered the original
-sequences, whereas all subsequent objects are highlighted using a different
-color and symbol.
-
 Classical multidimensional scaling is performed using
 \code{\link[stats:cmdscale]{cmdscale}} with two dimensions. The percentages
 displayed on the axis labels correspond to the proportion of the total
 positive eigenvalues explained by each dimension.
 
-If \code{nMers} is smaller than the number of objects in
-\code{distances}, the remaining objects are treated as additional points and
-are displayed using a different color and symbol. This feature is useful for
-visualizing the location of newly classified sequences or compositional
-centroids relative to the original sequence set.
+The first \code{nMers} objects are treated as original sequences. All
+remaining objects are treated as additional points, such as compositional
+centroids. Original sequences must therefore precede additional objects in
+the distance matrix.
+
+When \code{groups = NULL}, original sequences are blue circles and additional
+objects are red circles. When \code{groups} is supplied, original sequences
+are circles colored by group using the \code{"Dark 3"} HCL palette, and
+additional objects are red diamonds. Group labels appear in the legend and
+hover text. Additional objects form a separate category; they are not
+assigned to groups and do not inherit the colors of their clusters.
+
+Group assignments are matched by position, not by vector names. Supply them
+in exactly the same order as the first \code{nMers} rows of the distance
+matrix. If \code{nMers = NULL}, every object is treated as an original
+sequence, so \code{groups} must have one entry per object. Unused factor
+levels are dropped before colors are assigned.
+
+Grouping affects only the appearance of the plot. This function does not
+compute clusters, and group assignments do not change the MDS coordinates
+or explained-variance percentages. Cluster assignments can be obtained with
+\code{\link{aitchisonKmedians}} and passed through its \code{cluster} element.
 }
 \examples{
 data(merData)
@@ -60,14 +80,37 @@ data(merData)
 ## MDS of the original merB sequences
 merBsequences <- merData$matProfilesCZM[merData$indicesByMer$merB, ]
 merBdistances <- aitchisonDist(merBsequences)
-
 plotMDS(merBdistances)
 
 ## Add the compositional centroid of merB
 profiles <- rbind(merBsequences, CENTER = merData$merCentroids$merB)
 distMat <- aitchisonDist(profiles)
+plotMDS(distances = distMat, nMers = nrow(merBsequences),
+        labelSeqs = "merB sequences", labelNewSeqs = "Centroid")
 
-plotMDS (distances = distMat, nMers = nrow(merBsequences),
-         labelSeqs = "merB sequences", labelNewSeqs = "Centroid")
+## Color a small example by cluster
+profiles <- rbind(
+    c(0.60, 0.30, 0.10), c(0.55, 0.35, 0.10),
+    c(0.10, 0.30, 0.60), c(0.15, 0.25, 0.60),
+    c(0.30, 0.40, 0.30), c(0.35, 0.40, 0.25)
+)
+rownames(profiles) <- paste0("profile_", seq_len(nrow(profiles)))
+clusters <- aitchisonKmedians(profiles, g = 3, seed = 123, verbose = FALSE)
 
+## With no additional points, nMers can be omitted
+plotMDS(aitchisonDist(profiles), groups = clusters$cluster)
+
+## Append the centers after the sequences and show them as red diamonds
+profilesWithCenters <- rbind(profiles, clusters$centers)
+plotMDS(
+    distances = aitchisonDist(profilesWithCenters),
+    nMers = nrow(profiles),
+    labelSeqs = "Sequences",
+    labelNewSeqs = "Cluster centers",
+    groups = clusters$cluster
+)
+
+}
+\seealso{
+\code{\link{aitchisonDist}}, \code{\link{aitchisonKmedians}}
 }

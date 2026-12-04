@@ -58,10 +58,17 @@ compmedian <- function(profmatrix, tol = 1e-10, maxit = 1000) {
     w <- 1 / pmax(D, 1e-12)
     y2 <- colSums(Y * w) / sum(w)
 
-    if (sqrt(sum((y2 - y)^2)) < tol) {
+    #if (sqrt(sum((y2 - y)^2)) < tol) {
+    #  break
+    #}
+    #y <- y2
+
+    change <- sqrt(sum((y2 - y)^2))
+    y <- y2
+
+    if (change < tol) {
       break
     }
-    y <- y2
   }
   z <- exp(y)
   names(z) <- colnames(profmatrix)
