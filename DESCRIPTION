@@ -1,7 +1,7 @@
 Package: predictMER
 Type: Package
 Title: Classification of Mercury Resistance Genes Using K-mer Profiles
-Version: 1.00.0
+Version: 1.1.0
 Authors@R: person("Pablo", "Flores Munoz",
     email = "p_flores@espoch.edu.ec",
     role = c("aut", "cre"))

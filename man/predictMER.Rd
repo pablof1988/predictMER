@@ -69,6 +69,12 @@ This implementation is specifically designed for compositional
 tetranucleotide (4-mer) profiles. Consequently, the reference centroids
 must also have been constructed from tetranucleotide frequencies using the
 same preprocessing procedure.
+Zero replacement is performed independently for each sequence
+using the reference centroids as a fixed auxiliary set of
+compositions. This procedure ensures that the imputed
+compositional profile and the resulting classification of each
+sequence are independent of the number and order of the other
+sequences submitted for prediction.
 
 Relative tetranucleotide frequencies are computed using
 \code{\link[Biostrings:oligonucleotideFrequency]{oligonucleotideFrequency}},

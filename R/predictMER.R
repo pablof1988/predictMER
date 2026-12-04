@@ -61,6 +61,12 @@
 #' tetranucleotide (4-mer) profiles. Consequently, the reference centroids
 #' must also have been constructed from tetranucleotide frequencies using the
 #' same preprocessing procedure.
+#' Zero replacement is performed independently for each sequence
+#' using the reference centroids as a fixed auxiliary set of
+#' compositions. This procedure ensures that the imputed
+#' compositional profile and the resulting classification of each
+#' sequence are independent of the number and order of the other
+#' sequences submitted for prediction.
 #'
 #' Relative tetranucleotide frequencies are computed using
 #' \code{\link[Biostrings:oligonucleotideFrequency]{oligonucleotideFrequency}},
@@ -130,24 +136,73 @@ predictMER <- function(sequences, centroids = NULL, mdsPlot = FALSE,
   # k-mer
   profMatrix <- Biostrings::oligonucleotideFrequency(sequences, width = 4,
                                                      as.prob = TRUE)
-  rownames(profMatrix) <- names(sequences)
+  rownames(profMatrix) <- seqNames
 
-  profMatrixCZM <- zCompositions::cmultRepl(profMatrix, method = "CZM",
-                                            output = "prop")
+  # Validate the compositional space
+  if (!identical(colnames(profMatrix), colnames(centroids))) {
+    stop("Sequence profiles and centroids must have identical components.")
+  }
+
+  if (any(!is.finite(centroids)) || any(centroids <= 0)) {
+    stop("Centroids must contain finite and strictly positive values.")
+  }
+
+  # Initialize the imputed profile matrix
+  profMatrixCZM <- matrix(
+    NA_real_,
+    nrow = nrow(profMatrix),
+    ncol = ncol(profMatrix),
+    dimnames = dimnames(profMatrix)
+  )
+
+  # Independent zero replacement for each sequence
+  for (i in seq_len(nrow(profMatrix))) {
+
+    profile <- profMatrix[i, , drop = FALSE]
+
+    if (any(!is.finite(profile)) || sum(profile) <= 0) {
+      stop("Invalid compositional profile: ", seqNames[i])
+    }
+
+    if (mean(profile == 0) > 0.8) {
+      stop("The sequence ", seqNames[i],
+           " contains more than 80% zero components.")
+    }
+
+    if (any(profile == 0)) {
+
+      auxMatrix <- rbind(profile, centroids)
+
+      rownames(auxMatrix) <- paste0(
+        "Profile_", seq_len(nrow(auxMatrix))
+      )
+
+      auxMatrixCZM <- zCompositions::cmultRepl(
+        auxMatrix,
+        method = "CZM",
+        output = "prop",
+        z.delete = FALSE,
+        suppress.print = TRUE
+      )
+
+      profMatrixCZM[i, ] <- as.numeric(auxMatrixCZM[1L, , drop = FALSE])
+
+    } else {
+
+      profMatrixCZM[i, ] <- as.numeric(profile / sum(profile))
+
+    }
+  }
+
   nSeqToPredict <- nrow(profMatrixCZM)
   namesFinalSeqs <- rownames(profMatrixCZM)
 
-  if (!identical(
-    colnames(profMatrixCZM),
-    colnames(centroids)
-  )) {
+  if (!identical(colnames(profMatrixCZM), colnames(centroids)) ||
+      any(!is.finite(profMatrixCZM)) ||
+      any(profMatrixCZM <= 0)) {
     stop(
-      "Prediction cannot be performed because the zero-replacement ",
-      "procedure removed one or more tetranucleotide components. ",
-      "This occurs when some components contain more than 80% zeros, ",
-      "causing the imputed sequence profiles and the reference centroids ",
-      "to have different dimensions. Aitchison distances would not be ",
-      "comparable in the original compositional space."
+      "Zero replacement failed to produce valid compositional profiles ",
+      "in the reference compositional space."
     )
   }
 
